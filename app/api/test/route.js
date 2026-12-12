@@ -3,7 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.6-flash";
 const MAX_PROMPT_LENGTH = 4000;
 const TIMEOUT_MS = 30000;
 
@@ -14,10 +14,7 @@ function hash(value) {
 function verifyPassword(input, expected) {
   if (!input || !expected) return false;
 
-  const inputHash = hash(input);
-  const expectedHash = hash(expected);
-
-  return timingSafeEqual(inputHash, expectedHash);
+  return timingSafeEqual(hash(input), hash(expected));
 }
 
 export async function POST(request) {
@@ -47,8 +44,10 @@ export async function POST(request) {
 
     const { prompt, password } = body ?? {};
 
-    if (typeof password !== "string" ||
-        !verifyPassword(password, accessPassword)) {
+    if (
+      typeof password !== "string" ||
+      !verifyPassword(password, accessPassword)
+    ) {
       return Response.json(
         { error: "Invalid access password." },
         { status: 401 }
@@ -70,6 +69,7 @@ export async function POST(request) {
     }
 
     const controller = new AbortController();
+
     const timeout = setTimeout(
       () => controller.abort(),
       TIMEOUT_MS
